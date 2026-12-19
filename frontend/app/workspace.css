@@ -1,0 +1,111 @@
+:root {
+  --navy: #152c40;
+  --bg: #f4f7f7;
+  --line: #dce6e6;
+  --report-ink: #152c40;
+  --report-muted: #496174;
+  --report-accent: #187363;
+  --report-accent-strong: #125949;
+  --report-positive: #187363;
+  --report-tint: #e9f5f0;
+  --report-track: #e4eeec;
+  --report-inset: #f3f8f7;
+  --report-radius: 11px;
+  --workspace-shadow: 0 2px 4px #173b4710;
+}
+
+.sidebar { background: #fff; }
+.sidebar .brandmark { background: #133b39; }
+.sidebar .brandname { letter-spacing: -.04em; }
+.sidebar .navlink:hover { background: #f3f8f7; }
+.sidebar .navlink.active { background: var(--report-tint); }
+.sidebar .navlabel { letter-spacing: .09em; }
+.sidebar .navfoot .user { background: #f4f8f7; border-radius: 8px; }
+.sidebar .navfoot .usercopy strong { color: var(--report-ink); }
+.topbar { border-color: var(--line); }
+.workspace-pagehead {
+  align-items: center; border-bottom: 1px solid #d6e3e1; padding-bottom: 15px; margin-bottom: 18px;
+}
+.page-identity { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.page-icon, .panel-icon {
+  display: grid; place-items: center; flex: 0 0 auto; color: var(--report-accent-strong);
+  background: var(--report-tint); border: 1px solid #d7ebe3;
+}
+.page-icon { width: 42px; height: 42px; border-radius: 10px; }
+.panel-icon { width: 33px; height: 33px; border-radius: 8px; }
+.workspace-pagehead .title { color: var(--report-ink); }
+.workspace-pagehead .btn.primary:hover { background: #104a3e; border-color: #104a3e; }
+.card, .portfolio-page > .card, .portfolio-overview > .card, .planning-page .card, .projection-page .card {
+  box-shadow: var(--workspace-shadow);
+}
+.metric-highlight, .planning-priority-options button[aria-pressed="true"],
+.projection-scenarios button[aria-pressed="true"] { background: #eaf6f0; border-color: #abd2c3; }
+.metric-highlight .metricval { color: var(--report-accent-strong); }
+.metric-highlight .negative-value, .negative-value { color: #a23942; }
+.panel-header { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-bottom: 14px; }
+.panel-heading { flex: 1 1 auto; min-width: 0; }
+.panel-heading h2, .panel-heading p { margin-top: 0; }
+.panel-heading p { margin-top: 4px; }
+.panel-action { margin-left: auto; }
+.overview-summary > section { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.overview-summary .metriccard { border-top: 2px solid #dbe8e5; }
+.overview-summary .metric-highlight { border-top-color: #388675; }
+.overview-summary .metricval { font-size: clamp(16px, 1.43vw, 22px); }
+.overview-planning-card { border-top: 2px solid #bfd9d2; }
+.overview-planning-value strong { color: var(--report-accent-strong); }
+.planning-page .planning-fund-progress, .projection-controls.card { background: #f7fbfa; }
+.planning-ring > div { background: #f7fbfa; }
+.planning-goal { border-top-width: 2px; }
+.planning-goal .planning-goal-amounts { padding: 9px 10px; border-radius: 7px; background: #f5f8f8; }
+.planning-list-heading { flex-wrap: wrap; }
+.planning-list-heading .portfolio-filters { flex-wrap: nowrap; }
+.planning-list-heading .select { max-width: none; min-width: 125px; }
+.planning-list-heading .portfolio-search { min-width: 130px; }
+.projection-selected-value { border: 1px solid #d4e9df; }
+.projection-scenarios button[aria-pressed="true"] strong { color: var(--report-accent-strong); }
+.projection-affordability-heading { border-top: 1px solid var(--line); padding-top: 13px; }
+.settings-secondary { display: grid; align-content: start; gap: 16px; }
+.workspace-editor form { margin-top: 5px; }
+.workspace-editor .form-actions { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.workspace-summary { align-self: start; background: #f8fbfa; }
+.workspace-summary .profile-snapshot { margin-bottom: 0; }
+.workspace-summary dd { text-align: right; }
+.workspace-loading > span { display: block; margin-bottom: 8px; color: var(--report-muted); font-size: var(--type-small); }
+.workspace-loading .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.workspace-loading .loading-card { min-height: 75px; height: 75px; border-top: 7px solid var(--report-track); }
+.workspace-warning {
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; margin-bottom: 15px;
+  border: 1px solid #ead8b5; border-radius: 7px; background: #fff8ec; color: #765018;
+}
+.workspace-warning svg { flex-shrink: 0; }
+.financial-empty { display: grid; justify-items: center; gap: 8px; padding: 24px 14px; color: var(--report-muted); }
+.financial-empty strong { color: var(--report-ink); }
+.financial-empty p { color: var(--report-muted); font-size: var(--type-small); margin: 0; }
+.financial-table thead, .financial-table thead th:last-child { background: #eef5f3; }
+.financial-table tbody tr:hover { background: #f3f8f6; }
+.table-scroll-hint {
+  display: flex; align-items: center; gap: 5px; padding: 6px 12px;
+  font-size: var(--type-caption); color: var(--report-muted); border-bottom: 1px solid var(--line);
+}
+.table-scroll-hint svg { transform: rotate(90deg); }
+.workspace-toast { display: flex; align-items: center; gap: 8px; background: #155849; }
+.workspace-toast.is-error { background: #85323d; }
+.workspace-toast svg { flex-shrink: 0; }
+.field-error[role="alert"] { background: #fff2f2; border: 1px solid #eacbd0; border-radius: 7px; padding: 8px 10px; color: #8a2932; }
+
+@media (max-width: 820px), (min-width: 901px) and (max-width: 1170px) {
+  .overview-summary { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .planning-list-heading .portfolio-filters { width: 100%; flex-wrap: wrap; }
+  .page-identity { gap: 8px; }
+  .page-icon { width: 33px; height: 33px; border-radius: 8px; }
+}
+@media (max-width: 440px) {
+  .workspace-pagehead { align-items: flex-start; flex-wrap: wrap; }
+  .page-icon { display: none; }
+  .panel-header .panel-action { margin-left: 0; }
+  .overview-summary .metricval { font-size: 15px; }
+  .overview-summary .metriclabel { min-height: 26px; }
+  .overview-charts .panel-header .cardhint, .overview-charts .panel-header .report-link { font-size: var(--type-caption); }
+}

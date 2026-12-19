@@ -1,0 +1,122 @@
+.projection-page {
+  --projection-ink: #17394d;
+  --projection-muted: #526d80;
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+.projection-page .card { min-width: 0; padding: 20px; border-radius: 14px; }
+.projection-page h2, .projection-page h3 { margin: 0; color: var(--projection-ink); font-weight: 700; }
+.projection-page h2 { font-size: 17px; }
+.projection-page h3 { font-size: 15px; }
+.projection-page p { margin: 5px 0 0; font-size: 12px; line-height: 1.5; color: var(--projection-muted); }
+.projection-page .projection-section-heading { margin-bottom: 10px; }
+.projection-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 15px;
+  border: 1px solid #ead9b7;
+  border-radius: 10px;
+  color: #755521;
+  background: #fff8eb;
+}
+.projection-notice svg { flex: 0 0 auto; margin-top: 1px; }
+.projection-notice p { margin: 0; color: inherit; }
+.projection-position, .projection-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.projection-position .metriccard { min-height: 108px; padding: 15px; }
+.projection-position .metriclabel, .projection-position .metricnote { color: var(--projection-muted); }
+.projection-position .metricval { font-size: clamp(17px, 2vw, 25px); overflow-wrap: anywhere; }
+.projection-controls.card { background: #f0f7f6; border-color: #dcebe7; }
+.projection-control-heading { display: flex; align-items: center; gap: 8px; color: #177963; }
+.projection-controls-grid { margin: 12px 0 7px; }
+.projection-controls-grid .fieldwrap { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.projection-controls-grid .field { min-width: 0; min-height: 40px; }
+.projection-controls-grid label { font-size: 12px; font-weight: 600; color: #34566b; }
+.projection-panel-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin-bottom: 9px; }
+.projection-selected-value {
+  display: grid;
+  min-width: 150px;
+  gap: 3px;
+  justify-items: end;
+  color: #164d46;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #e9f5f1;
+}
+.projection-selected-value span { font-size: 11px; }
+.projection-selected-value strong { font-size: 23px; line-height: 1.1; }
+.projection-chart { height: 202px; width: 100%; min-width: 0; }
+.projection-chart-large { height: 306px; }
+.projection-chart-assets { height: 252px; }
+.projection-chart-funding { height: 115px; }
+.projection-scenarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 9px;
+}
+.projection-scenarios button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 7px;
+  text-align: left;
+  border: 1px solid #e2eaee;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--projection-ink);
+  background: #fbfcfd;
+}
+.projection-scenarios button:hover { background: #f1f7f6; }
+.projection-scenarios button[aria-pressed="true"] { background: #eaf5f1; border-color: #82bbaa; }
+.projection-scenarios button span, .projection-funding-values dt, .projection-legend li { display: flex; align-items: center; gap: 6px; }
+.projection-scenarios button span { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.projection-scenarios button small { grid-row: 2; color: var(--projection-muted); font-size: 11px; }
+.projection-scenarios button strong { grid-column: 2; grid-row: 1 / span 2; font-size: clamp(12px, 1.45vw, 19px); white-space: nowrap; }
+.projection-scenarios i, .projection-funding-values i, .projection-legend i {
+  flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%;
+}
+.projection-analysis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.projection-inline-value { color: #146e59; font-size: 17px; }
+.projection-legend { display: flex; gap: 6px 16px; flex-wrap: wrap; list-style: none; margin: 6px 0 0; padding: 0; color: var(--projection-muted); font-size: 12px; }
+.projection-funding-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; }
+.projection-funding-values > div { padding: 12px; border-radius: 8px; background: #f4f8fa; }
+.projection-funding-values dt { color: var(--projection-muted); font-size: 12px; }
+.projection-funding-values dd { margin: 4px 0 0; font-size: clamp(14px, 2vw, 20px); font-weight: 700; color: var(--projection-ink); overflow-wrap: anywhere; }
+.projection-affordability-heading { margin-bottom: 11px; }
+.projection-goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.projection-goal h3 { overflow-wrap: anywhere; }
+.projection-goal-cost { display: grid; gap: 3px; margin: 10px 0; }
+.projection-goal-cost span, .projection-goal dt { color: var(--projection-muted); font-size: 11px; }
+.projection-goal-cost strong { color: var(--projection-ink); font-size: 21px; overflow-wrap: anywhere; }
+.projection-goal dl { margin: 0; }
+.projection-goal dl > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #eaf0f3; }
+.projection-goal dd { margin: 0; font-size: 12px; font-weight: 700; text-align: right; color: var(--projection-ink); }
+.projection-goal dd small { color: var(--projection-muted); font-size: 10px; }
+.projection-shortfall dd { color: #8a571b; }
+.projection-page :focus-visible { outline: 2px solid #208972; outline-offset: 2px; }
+
+@media (max-width: 1120px) {
+  .projection-position, .projection-controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .projection-scenarios button { grid-template-columns: 1fr; }
+  .projection-scenarios button strong { grid-column: auto; grid-row: auto; }
+}
+@media (max-width: 960px) {
+  .projection-analysis, .projection-goals { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .projection-page .card { padding: 13px; }
+  .projection-controls-grid { gap: 10px; }
+  .projection-chart-large { height: 246px; }
+  .projection-selected-value { justify-items: start; }
+  .projection-scenarios { gap: 5px; }
+  .projection-scenarios button { padding: 7px 5px; }
+  .projection-scenarios button span, .projection-scenarios button small { font-size: 10px; }
+  .projection-scenarios button span { gap: 4px; }
+  .projection-scenarios button i { flex-basis: 5px; width: 5px; height: 5px; }
+}

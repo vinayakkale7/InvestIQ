@@ -1,0 +1,151 @@
+:root {
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-manrope), var(--font-body);
+
+  --type-caption: 0.6875rem;
+  --type-small: 0.75rem;
+  --type-label: 0.8125rem;
+  --type-body: 0.875rem;
+  --type-section: 1rem;
+  --type-panel: 1.0625rem;
+  --type-dialog: 1.25rem;
+  --type-page: clamp(1.5rem, 2.4vw, 1.9375rem);
+  --type-figure: clamp(1.125rem, 1.75vw, 1.5625rem);
+  --type-figure-large: clamp(1.625rem, 2.5vw, 2.25rem);
+
+  --line-heading: 1.25;
+  --line-label: 1.35;
+  --line-body: 1.5;
+  --line-figure: 1.12;
+  --tracking-heading: -0.022em;
+  --tracking-figure: -0.032em;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+h1, h2, h3, h4, h5, h6, legend, .brandname {
+  font-family: var(--font-heading);
+  font-variant-numeric: normal;
+  font-weight: 700;
+  line-height: var(--line-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.title {
+  font-size: var(--type-page);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.brandname {
+  font-weight: 800;
+}
+
+:is(.cardtitle, .sectiontitle, .portfolio-register-head h2, .overview-planning-title h3) {
+  font-size: var(--type-section);
+  font-weight: 750;
+}
+
+:is(.planning-page h2, .planning-goal h3, .projection-page h2, .projection-page h3) {
+  font-size: var(--type-panel);
+  font-weight: 750;
+}
+
+:is(.overview-section-title, .portfolio-allocation h2, .portfolio-dialog legend, .profile-section legend) {
+  font-size: var(--type-label);
+  font-weight: 750;
+}
+
+.portfolio-dialog h2 {
+  font-size: var(--type-dialog);
+  font-weight: 800;
+}
+
+button, input, select, textarea, table {
+  font-family: var(--font-body);
+  font-variant-numeric: inherit;
+}
+
+input, select, textarea {
+  line-height: var(--line-label);
+}
+
+.navlink {
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: var(--line-label);
+}
+
+.sidebar .navlink.active {
+  font-weight: 650;
+}
+
+:is(.breadcrumb, .btn, .report-link, .fieldwrap label, .metriclabel, .financial-table thead th) {
+  font-size: var(--type-small);
+  line-height: var(--line-label);
+}
+
+:is(.btn, .report-link, .fieldwrap label, .financial-table thead th) {
+  font-weight: 600;
+}
+
+:is(.subtitle, .financial-table tbody th, .financial-table td, .overview-activity-text strong) {
+  font-size: var(--type-label);
+  line-height: var(--line-label);
+}
+
+:is(.cardhint, .metricnote, .portfolio-register-head p, .financial-pagination) {
+  font-size: var(--type-small);
+  line-height: var(--line-body);
+}
+
+:is(.tag, .financial-table tbody small, .portfolio-donut-caption span, .overview-allocation .investment-center span) {
+  font-size: var(--type-caption);
+  line-height: var(--line-label);
+}
+
+.metricval {
+  font-size: var(--type-figure);
+  font-weight: 750;
+}
+
+:is(.metricval, .portfolio-hero-value, .overview-planning-value strong, .planning-ring strong,
+    .planning-fund-amounts dd, .planning-contribution > strong, .planning-goal-target strong,
+    .projection-selected-value strong, .projection-goal-cost strong, .projection-inline-value, .projection-funding-values dd) {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 750;
+  line-height: var(--line-figure);
+  letter-spacing: var(--tracking-figure);
+}
+
+:is(.portfolio-hero-value, .planning-ring strong) {
+  font-size: var(--type-figure-large);
+}
+
+:is(.financial-table .financial-number, .overview-legend strong, .portfolio-legend strong, .portfolio-repayment strong) {
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.012em;
+}
+
+.recharts-cartesian-axis-tick-value,
+.recharts-legend-wrapper,
+.recharts-tooltip-wrapper {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: var(--line-label);
+}
+
+@media (max-width: 470px) {
+  .overview-metrics .metricnote,
+  .overview-charts .charthead .cardhint,
+  .overview-charts .charthead .report-link {
+    font-size: var(--type-caption);
+  }
+}
