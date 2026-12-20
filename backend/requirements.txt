@@ -6,6 +6,8 @@ pydantic==2.14.4
 pydantic-settings==2.16.4
 SQLAlchemy==2.0.59
 psycopg[binary]==3.3.10
+# Supplies IANA timezone data on systems without it, including Windows.
+tzdata==2026.6
 # Starlette's TestClient uses HTTPX2.
 httpx2==2.18.1
 pytest==9.2.0

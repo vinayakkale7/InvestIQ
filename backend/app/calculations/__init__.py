@@ -1,1 +1,1 @@
-"""Reserved for pure Decimal calculations in Phase 3."""
+"""Financial calculations and shared utilities."""
