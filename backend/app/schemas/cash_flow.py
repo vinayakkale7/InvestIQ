@@ -1,12 +1,16 @@
 from datetime import date
 from decimal import Decimal
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, field_validator, model_validator
 
 from app.schemas.ledger import Category, LedgerDate, LedgerId, LedgerMoney, PositiveLedgerMoney
 
 _UNSUPPORTED_CATEGORIES = {"refund", "refunds", "transfer", "transfers", "internal transfer", "internal transfers"}
+
+
+def is_emi_category(category: str) -> bool:
+    return category.casefold() == "emi"
 
 
 class Transaction(BaseModel):
@@ -28,19 +32,27 @@ class Transaction(BaseModel):
 
     @model_validator(mode="after")
     def check_loan_link(self) -> Self:
-        if self.loan_id is not None and (self.kind != "Expense" or self.category.casefold() != "emi"):
+        if self.loan_id is not None and (self.kind != "Expense" or not is_emi_category(self.category)):
             raise ValueError("Only an EMI expense can reference a loan.")
         return self
 
 
-class CashFlowRequest(BaseModel):
-    """Dated transactions and a reporting cutoff in the Asia/Kolkata calendar."""
+def _unique_transaction_ids(transactions: tuple[Transaction, ...]) -> tuple[Transaction, ...]:
+    if len({transaction.id for transaction in transactions}) != len(transactions):
+        raise ValueError("Each transaction ID must be unique, including transactions linked to loans.")
+    return transactions
+
+
+TransactionLedger = Annotated[tuple[Transaction, ...], AfterValidator(_unique_transaction_ids)]
+
+
+class ReportingMonth(BaseModel):
+    """Calendar month and reporting cutoff in the Asia/Kolkata calendar."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     month_start: LedgerDate
     as_of_date: LedgerDate
-    transactions: tuple[Transaction, ...]
 
     @field_validator("month_start")
     @classmethod
@@ -49,18 +61,17 @@ class CashFlowRequest(BaseModel):
             raise ValueError("The reporting month must start on the first calendar day.")
         return day
 
-    @field_validator("transactions")
-    @classmethod
-    def unique_transaction_ids(cls, transactions: tuple[Transaction, ...]) -> tuple[Transaction, ...]:
-        if len({transaction.id for transaction in transactions}) != len(transactions):
-            raise ValueError("Each transaction ID must be unique, including transactions linked to loans.")
-        return transactions
-
     @model_validator(mode="after")
     def check_reporting_cutoff(self) -> Self:
         if self.as_of_date < self.month_start:
             raise ValueError("The reporting month cannot start after the as-of date.")
         return self
+
+
+class CashFlowRequest(ReportingMonth):
+    """Dated transactions and a reporting cutoff in the Asia/Kolkata calendar."""
+
+    transactions: TransactionLedger
 
 
 class ReportingPeriod(BaseModel):

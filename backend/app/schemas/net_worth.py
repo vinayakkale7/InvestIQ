@@ -1,8 +1,8 @@
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.schemas.ledger import Category, LedgerDate, LedgerId, LedgerMoney
 
@@ -23,28 +23,30 @@ class ActiveLoanPrincipal(BaseModel):
     category: Category | None = None
 
 
+def _unique_asset_ids(assets: tuple[AssetValuation, ...]) -> tuple[AssetValuation, ...]:
+    if len({asset.id for asset in assets}) != len(assets):
+        raise ValueError("Duplicate asset IDs are not allowed.")
+    return assets
+
+
+def _unique_loan_ids(loans: tuple[ActiveLoanPrincipal, ...]) -> tuple[ActiveLoanPrincipal, ...]:
+    if len({loan.id for loan in loans}) != len(loans):
+        raise ValueError("Duplicate loan IDs are not allowed.")
+    return loans
+
+
+AssetLedger = Annotated[tuple[AssetValuation, ...], AfterValidator(_unique_asset_ids)]
+ActiveLoanLedger = Annotated[tuple[ActiveLoanPrincipal, ...], AfterValidator(_unique_loan_ids)]
+
+
 class NetWorthRequest(BaseModel):
     """Current asset and active loan ledgers on an Asia/Kolkata calendar date."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     as_of_date: LedgerDate
-    assets: tuple[AssetValuation, ...]
-    loans: tuple[ActiveLoanPrincipal, ...]
-
-    @field_validator("assets")
-    @classmethod
-    def unique_asset_ids(cls, assets: tuple[AssetValuation, ...]) -> tuple[AssetValuation, ...]:
-        if len({asset.id for asset in assets}) != len(assets):
-            raise ValueError("Duplicate asset IDs are not allowed.")
-        return assets
-
-    @field_validator("loans")
-    @classmethod
-    def unique_loan_ids(cls, loans: tuple[ActiveLoanPrincipal, ...]) -> tuple[ActiveLoanPrincipal, ...]:
-        if len({loan.id for loan in loans}) != len(loans):
-            raise ValueError("Duplicate loan IDs are not allowed.")
-        return loans
+    assets: AssetLedger
+    loans: ActiveLoanLedger
 
 
 class NetWorthResult(BaseModel):
