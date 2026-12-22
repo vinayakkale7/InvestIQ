@@ -42,6 +42,23 @@ class AssetEarmark(BaseModel):
         return self
 
 
+def validate_asset_earmarks(assets: AssetLedger, earmarks: tuple[AssetEarmark, ...]) -> None:
+    """Check asset references, emergency eligibility, and capacity across all purposes."""
+    assets_by_id = {asset.id: asset for asset in assets}
+    reserved: dict[int, Decimal] = {}
+    with financial_context():
+        for earmark in earmarks:
+            asset = assets_by_id.get(earmark.asset_id)
+            if asset is None:
+                raise ValueError("An earmark must reference an asset in the supplied ledger.")
+            if earmark.purpose == "emergency" and asset.category.casefold() not in _ELIGIBLE_EMERGENCY_CATEGORIES:
+                raise ValueError("An emergency earmark must reference Bank Savings, a Savings Account, or a Liquid Fund.")
+            total = reserved.get(asset.id, Decimal("0.00")) + earmark.amount_inr
+            if total > asset.current_value_inr:
+                raise ValueError("Combined earmarks cannot exceed the value of their parent asset.")
+            reserved[asset.id] = total
+
+
 class EmergencyFundSources(ReportingMonth):
     """Expense and savings inputs used for emergency coverage and fund planning."""
 
@@ -66,22 +83,8 @@ class EmergencyFundSources(ReportingMonth):
     def validate_coverage_and_earmarks(self) -> Self:
         if self.transactions_complete and self.transactions is None:
             raise ValueError("Complete transaction coverage requires a transaction ledger.")
-        if self.assets is None or self.earmarks is None:
-            return self
-
-        assets_by_id = {asset.id: asset for asset in self.assets}
-        reserved: dict[int, Decimal] = {}
-        with financial_context():
-            for earmark in self.earmarks:
-                asset = assets_by_id.get(earmark.asset_id)
-                if asset is None:
-                    raise ValueError("An earmark must reference an asset in the supplied ledger.")
-                if earmark.purpose == "emergency" and asset.category.casefold() not in _ELIGIBLE_EMERGENCY_CATEGORIES:
-                    raise ValueError("An emergency earmark must reference Bank Savings, a Savings Account, or a Liquid Fund.")
-                total = reserved.get(asset.id, Decimal("0.00")) + earmark.amount_inr
-                if total > asset.current_value_inr:
-                    raise ValueError("Combined earmarks cannot exceed the value of their parent asset.")
-                reserved[asset.id] = total
+        if self.assets is not None and self.earmarks is not None:
+            validate_asset_earmarks(self.assets, self.earmarks)
         return self
 
 

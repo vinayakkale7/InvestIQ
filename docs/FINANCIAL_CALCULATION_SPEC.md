@@ -244,7 +244,7 @@ today_purchasing_power_of_future_amount = A / (1+i)^t
 
 Do not copy one category rate into another. Vehicles and `Other Assets` also require their own explicit configured rate when present, including an explicit **0%** if the user wants a constant nominal value. No missing rate is treated as zero. Category mapping, rate, compounding convention, and assumption source must be returned with every scenario. For the baseline monthly model use `q_category = annual_nominal_rate_category / 12`, including property and cash, solely as a transparent modelling convention. If an FD's actual maturity or compounding schedule is known, calculate it separately and disclose that basis. Allocate each monthly contribution to one or more categories with shares summing to 100%; do not apply the whole contribution to each category. The `Conservative`/`Moderate`/`Aggressive` frontend labels can select sets of category rates, but cannot replace them with a single undisclosed portfolio return.
 
-**Formulas:** For a simple investment account with opening value `B`, monthly contribution `c`, and monthly rate `q = R/12`:
+For a simple investment account, let `B` be the opening value, `c` the monthly contribution, `q = R/12` the monthly growth rate, and `n` the number of scheduled month ends through the projection date. Let `i` be annual inflation as a decimal fraction.
 
 ```text
 future_investment_value = B × (1+q)^n + c × ((1+q)^n − 1) / q  if q ≠ 0
@@ -252,21 +252,30 @@ future_investment_value = B + c × n                           if q = 0
 total_contributions = c × n
 investment_gain = future_investment_value − B − total_contributions
 projected_net_worth = projected_total_assets − projected_loan_balances
+t = actual_elapsed_calendar_days(as_of_date, projection_date) / 365
 real_net_worth_in_today_INR = projected_net_worth / (1+i)^t
 ```
 
-Apply the investment formula separately to each asset category using its opening balance, allocated contribution, and own rate; sum the category results once. Compute each month's loan balance from the amortization schedule in module 5. Earmarks are included through their parent assets, never as extra projected assets. Return chart points at documented intervals.
+Apply the investment formula separately to each asset category using its opening balance, allocated contribution, and own rate; sum the category results once. Compute each month's loan balance from the amortization schedule in module 5. Earmarks are included through their parent assets, never as extra projected assets.
+
+### Projection dates and real-value adjustment
+
+Month zero is `as_of_date` in the Asia/Kolkata calendar. Each subsequent month is a calendar month end strictly after that date. A mid-month start uses the current month's end as month one. A start on a month end uses the following month's end as month one. Chart points include the opening date, the selected month-end intervals, and the final projection date, even when the final month falls between intervals. Contributions occur at each scheduled month end.
+
+Use ACT/365 Fixed at each chart point. Count the calendar days after `as_of_date` through the point's `projection_date` and divide by 365. Count 29 February when it occurs in that span. The denominator stays 365, so a 365-day span gives `t = 1` and a 366-day span gives `t = 366 / 365`. A zero-month projection has `t = 0` and real net worth equals nominal net worth.
+
+Calculate real net worth from unrounded nominal net worth using Decimal arithmetic. Round nominal and real INR outputs separately to the paisa with `ROUND_HALF_UP`.
 
 **Outputs:** At each interval, nominal assets, liabilities, net worth, invested balance, contributions, gains, and inflation-adjusted net worth in today's INR. Show scenario assumptions alongside the chart. Nominal and real series must have separate labels.
 
-**Assumptions:** Monthly investment contributions occur at calendar month end after `as_of_date`; horizon `n` is the number of scheduled month ends. The example formula assumes fixed category rates, no tax, fees, withdrawals, or contribution increases. Use ACT/365 Fixed for the inflation horizon from `as_of_date` to the final projection date, as in goal planning. Projection example 1 explicitly assumes an exact one-year interval with 12 month ends. A production projection must declare category growth and debt rules. The presets `Conservative`, `Moderate`, and `Aggressive` are assumptions, not predicted outcomes.
+**Assumptions:** The example formula assumes fixed category rates, no tax, fees, withdrawals, or contribution increases. A production projection must declare category growth and debt rules. The presets `Conservative`, `Moderate`, and `Aggressive` are assumptions, not predicted outcomes.
 
 **Validation and edge cases:** Reject negative or non-integer horizon, negative contribution, a contribution split not totalling 100%, duplicate asset IDs, category return `<= −100%`, or a missing required category assumption. Permit zero return and zero assets. Prevent a contribution from exceeding the selected available surplus only if the product explicitly treats it as a feasibility constraint; otherwise flag the mismatch. Negative projected net worth is valid. If inflation is `<= −100%`, real-value conversion is invalid. A zero-month projection returns the opening position. Do not append illustrative history to actual history.
 
 | Example | Inputs | Expected result |
 | --- | --- | --- |
-| 1 | Opening equity ₹10,000; ₹1,000 allocated to equity at each month end for 12 months; equity nominal annual return 12% (`q = 1%`); no debt; inflation 6% over an exact one-year interval. | Nominal investment/net worth **₹23,950.75**; contributions ₹12,000.00; gain **₹1,950.75**; real net worth **₹22,595.05 in today's INR**. |
-| 2 | Opening assets ₹100,000; no contributions or growth; liability ₹20,000 held unchanged for this simplified test; 12 months; inflation 5%. | Nominal net worth **₹80,000.00**; real net worth **₹76,190.48 in today's INR**. A production loan projection must replace the held-unchanged liability with its amortization schedule. |
+| 1 | Opening equity is ₹10,000 with zero debt on `2026-12-31`. Allocate ₹1,000 to equity at each of 12 month ends through `2027-12-31`. The annual nominal equity return is 12% (`q = 1%`) and inflation is 6% over 365 days (`t = 1`). | Nominal investment/net worth is **₹23,950.75**, including ₹12,000.00 in contributions and **₹1,950.75** in gains. Real net worth is **₹22,595.05 in today's INR**. |
+| 2 | Opening assets are ₹100,000 with zero contributions and zero growth. The simplified test holds the ₹20,000 liability constant over the same 365-day interval (`t = 1`), with 5% inflation. | Nominal net worth is **₹80,000.00** and real net worth is **₹76,190.48 in today's INR**. A production loan projection uses the loan's amortization schedule. |
 
 ## 10. Financial recommendations
 

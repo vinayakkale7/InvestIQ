@@ -172,3 +172,131 @@ Run the emergency fund tests from `backend/`.
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -W error tests/test_emergency_fund.py
 ```
+
+## Goal-based financial planning
+
+Validate a `GoalPlanningRequest` from `app.schemas.goal_planning` and pass it to `app.calculations.goal_planning.analyze_goal()`. The result reports the current target and savings, the projected target and savings, and the monthly payment needed to close the projected gap.
+
+### Inputs and savings basis
+
+- Supply a positive integer `goal_id`, the `present_target_cost_inr`, an ISO `as_of_date` in Asia/Kolkata, and `contribution_frequency` set to `"monthly"`. Supply `target_date` as an ISO date or supply a legacy integer `year`. The exact date takes precedence when supplied. A year-only deadline falls on 31 December, and `target_date_source` identifies which interpretation was used.
+- Supply `annual_inflation_rate_pct` and `annual_investment_return_pct` as signed or unsigned decimal strings in percentage units. Both rates must exceed −100% and fit the shared register scale of two decimal places and upper bound of `90071992547409.91` in percent units. Zero and permitted negative rates are valid assumptions. Supply INR amounts as non-negative decimal strings within the shared ledger limits.
+- Supply the complete `assets` and `earmarks` ledgers as of `as_of_date`. The planner sums only goal earmarks for the requested `goal_id`. All goal and emergency earmarks on a parent asset share its current value as capacity, and the caller verifies goal IDs against the goal register. Supplied empty ledgers establish zero savings.
+- An explicitly supplied `provisional_off_ledger_savings_inr` can provide savings for a provisional projection when both ledgers are omitted. With both ledgers supplied, the projection uses verified earmarks and reports the off-ledger amount separately. With an incomplete ledger pair, `insufficient_data` identifies the missing ledger and savings-dependent results are `null`. Net worth and asset allocation use the parent asset values and exclude off-ledger amounts.
+
+### Calculations and date boundaries
+
+Let `C` be today's target cost, `S` the present savings, `i` the assumed annual inflation fraction, and `R` the assumed nominal annual investment return fraction. `months_remaining` counts calendar month ends strictly after `as_of_date` through `target_date`, inclusive. `years_to_target` uses ACT/365 Fixed and equals elapsed calendar days divided by 365. Investment growth uses the full payment periods, with each contribution growing for the remaining month ends after its payment date.
+
+| Result | Formula |
+| --- | --- |
+| `future_target_inr` | `C × (1 + i)^t` |
+| `future_value_of_saved_inr` | `S × (1 + q)^m`, where `q = R / 12` and `m` is the payment count |
+| `funding_gap_at_target_inr` | max(future target − projected savings, 0) |
+| `required_monthly_contribution_inr` | Future gap × `q / ((1 + q)^m − 1)` for nonzero `q`, or future gap ÷ `m` for zero `q`, rounded up to the paisa |
+| `today_gap_inr` | `max(C − S, 0)` |
+
+For an overdue goal, the current gap is the immediate funding gap, and the future values, year fraction, and required contribution are `null`. When a deadline has no remaining month ends, its projected gap is due immediately. A positive immediate gap yields a `null` monthly contribution. When projected savings meet the target on a current or future deadline, the required contribution is `0.00`.
+
+The calculator uses the shared financial Decimal context. INR outputs are serialized as decimal strings to the paisa, and the contribution is calculated from the unrounded gap. A projection outside the shared Decimal rounding range raises `ValueError`.
+
+Run the backend suite from `backend/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -W error
+```
+
+## Asset allocation analysis
+
+Validate an `AssetAllocationRequest` from `app.schemas.asset_allocation` and pass it to `app.calculations.asset_allocation.analyze_asset_allocation()`. Supply an ISO `as_of_date` in Asia/Kolkata and the `assets` ledger with positive integer IDs, categories, and current owner-attributable INR values. INR values use the shared non-negative decimal-string format. The request rejects duplicate asset IDs and unknown allocation categories.
+
+| Group | Categories |
+| --- | --- |
+| Financial | Stocks, Mutual Funds, ETFs, Gold, Bank Savings, Savings Account, Fixed Deposits, Liquid Fund, Other Investments |
+| Physical | Residential Flat, House, Plot / Land, Commercial Property, Vehicle, Other Assets |
+
+Category matching trims surrounding whitespace and ignores case. `Other Physical Assets` is an alias for `Other Assets`. Legacy `Other Investments` remains its own financial category. Savings Account and Liquid Fund each have their own financial category.
+
+The result contains the snapshot date, currency, classification map, total asset value, category values and shares, and financial and physical totals and shares. Each share is the category or group value divided by the total value of all assets, multiplied by 100. A parent asset contributes its current value once, including any amounts reserved for goal or emergency earmarks. The calculation uses the asset ledger alone.
+
+Zero-value assets appear in their category with a zero contribution to totals. An empty ledger produces empty category breakdowns. When the total asset value is zero, `is_empty` is `true` and every returned share is `null`. Money results serialize as INR decimal strings to the paisa. Shares retain the full calculation precision. Round each share independently to two decimal places for display, where the total of displayed category shares can be 99.99% or 100.01%.
+
+Run the backend suite from `backend/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -W error
+```
+
+## Inflation adjustment
+
+Validate an `InflationAdjustmentRequest` from `app.schemas.inflation_adjustment` and pass it to `app.calculations.inflation_adjustment.adjust_for_inflation()`. Supply `as_of_date` as an ISO date in Asia/Kolkata and `original_amount_inr` as a non-negative decimal string within the shared ledger limits. Supply `annual_inflation_rate_pct` as a decimal string in percentage units, such as `"6"` for 6%. The rate allows up to two decimal places, must exceed −100%, and has a maximum of `90071992547409.91` in percent units.
+
+### Period and calculation direction
+
+| `period_basis` | Supply | Horizon used |
+| --- | --- | --- |
+| `decimal_years` | `horizon_years` as a non-negative decimal string with at most six decimal places | The supplied number of years, bounded by the ACT/365 Fixed span from `0001-01-01` to `9999-12-31`. |
+| `act_365_fixed` | `end_date` as an ISO date on or after `as_of_date` | Actual elapsed calendar days divided by 365. The result includes both dates and the elapsed day count. |
+
+Supply the horizon field for the selected period basis. The calculator converts the annual percentage to a fraction `i` and computes the factor `(1 + i)^t` for the effective horizon `t` with the shared Decimal context.
+
+| `direction` | Original amount | Adjusted amount |
+| --- | --- | --- |
+| `future_nominal_cost` | Cost in INR on `as_of_date` | Original amount × inflation factor |
+| `today_purchasing_power` | Future nominal amount in INR | Original amount ÷ inflation factor, expressed in INR on `as_of_date` |
+
+The calculation assumes a constant annual inflation rate. A zero rate or zero horizon preserves the original amount. The result includes the original and adjusted amounts, rate in percentage and fraction units, effective horizon, period convention, direction label, input basis, and inflation factor. INR amounts serialize as decimal strings rounded half-up to the paisa. The factor retains the calculation's Decimal precision.
+
+At 6% inflation, a ₹100,000 cost today becomes ₹112,360.00 in two years. At 5% inflation, ₹120,000 one year from now has purchasing power of ₹114,285.71 today.
+
+Run the backend suite from `backend/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -W error
+```
+
+## Future wealth projection
+
+Validate a `WealthProjectionRequest` from `app.schemas.wealth_projection` and pass it to `app.calculations.wealth_projection.project_wealth()`. The result is an illustrative scenario under caller-supplied assumptions. Supply `as_of_date` as an ISO date in Asia/Kolkata, the `assets` ledger with current owner-attributable INR values, `horizon_months` as a non-negative integer, and `annual_inflation_rate_pct`. Goal and emergency reservations are included through the parent assets. The baseline assumes constant contributions and rates, with zero taxes, fees, withdrawals, and extra loan payments.
+
+### Category growth and contributions
+
+Supply the rates in `growth_assumptions` and the annual inflation rate as plain decimal strings in percentage units, with at most two decimal places. Growth and inflation rates must exceed −100% and fit the shared planning limit of `90071992547409.91` percent. Supply an explicit `"0"` for a category with a constant nominal value. Each baseline category uses its own listed rate divided by 12 for monthly compounding.
+
+| Growth assumption | Categories |
+| --- | --- |
+| `equity_growth_pct` | Stocks and ETFs when `etfs_classified_as_equity` is `true` |
+| `etf_growth_pct` | ETFs with a dedicated rate |
+| `mutual_fund_growth_pct` | Mutual Funds |
+| `gold_growth_pct` | Gold |
+| `cash_growth_pct` | Bank Savings and Savings Account, each with a separate balance |
+| `fixed_deposit_growth_pct` | Fixed Deposits valued using the monthly model |
+| `property_growth_pct` | Residential Flat, House, Plot / Land, Commercial Property |
+| `liquid_fund_growth_pct` | Liquid Fund |
+| `vehicle_growth_pct` | Vehicle |
+| `other_assets_growth_pct` | Other Assets, including the `Other Physical Assets` alias |
+| `other_investments_growth_pct` | Other Investments |
+
+Supply `monthly_contribution_inr` as a non-negative INR decimal string. It represents the amount available after debt payments. `contribution_allocations` contains category and `share_pct` pairs. Shares are decimal strings with at most two decimal places and sum to exactly 100% when supplied. A positive contribution requires an allocation. Fractional paisa are assigned to categories by largest remainder, with canonical category names in alphabetical order to break ties. Every payment posts at month end and earns growth from the following period.
+
+For an existing fixed deposit with known terms, supply an entry in `fixed_deposit_terms` with its `asset_id`, `annual_nominal_rate_pct`, `compounds_per_year`, actual `compounding_dates`, `maturity_date`, and `maturity_treatment` set to `hold_nominal_proceeds`. Each supplied date credits one period at the contract rate. Credit dates fall strictly after `as_of_date` through maturity. Matured proceeds stay at their nominal amount in the Fixed Deposits category for reporting. Other fixed deposit balances and new contributions to Fixed Deposits use the explicit monthly model rate.
+
+### Debt, inflation, and chart points
+
+Supply `loans: []` for a snapshot with zero loans. Each open loan with a positive `outstanding_principal_inr` needs `annual_interest_rate_pct`, `annual_rate_convention`, and `remaining_tenure_months`. The `calculated_emi_schedule` basis follows the Phase 3.5 schedule through payoff and reports the comparison when `entered_emi_inr` is supplied. Loan payments reduce the projected principal through that schedule. The investment contribution already represents separate available funds.
+
+Each chart point gives category balances, total assets, loan balances, liabilities, nominal and real net worth, cumulative contributions, invested balance, and investment gain. Invested balance means opening asset value plus cumulative contributions across the modeled categories. Investment gain equals projected assets minus that balance.
+
+The opening chart point is `as_of_date`. Month one is the first calendar month end strictly after that date. A mid-month start uses the end of the same month. A month-end start uses the end of the following month. The chart samples subsequent month ends at `chart_interval_months` intervals, defaulting to one month, and includes the final month end even when it falls between intervals. A zero-month horizon returns just the opening point.
+
+Real net worth uses ACT/365 Fixed at each chart point. `years_elapsed` is the actual calendar days from `as_of_date` to that point's `projection_date` divided by 365. February 29 counts when it falls in the interval, so 366 elapsed days give `366 / 365` years. With `i` as the annual inflation fraction and `t` as `years_elapsed`, real net worth is unrounded nominal net worth divided by `(1 + i)^t`. Both displayed INR amounts are rounded separately to the paisa with `ROUND_HALF_UP`. Individually rounded category values can differ from the rounded total.
+
+Missing growth rates or loan data produce `assumption_missing` entries under `insufficient_data` and leave the dependent values `null` while preserving available balances and projections.
+
+The first specification example reaches ₹23,950.75 nominal net worth, ₹12,000.00 contributions, ₹1,950.75 gain, and ₹22,595.05 in today's INR. The second example's fixed-liability control yields ₹80,000.00 nominal and ₹76,190.48 real. Supplying a zero-interest, 20-month loan for the same opening balance gives ₹8,000.00 remaining debt after 12 months, ₹92,000.00 nominal net worth, and ₹87,619.05 in today's INR.
+
+Run the backend suite from `backend/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -W error
+```
